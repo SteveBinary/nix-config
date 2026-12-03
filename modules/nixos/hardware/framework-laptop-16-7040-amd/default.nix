@@ -12,6 +12,8 @@
   ];
 
   config = {
+    hardware.enableRedistributableFirmware = true;
+
     # Prevent screen artifacts. This negatively impacts battery life ...
     # TODO: this might get fixed upstream at some point (nixos-hardware or kernel)
     # see: https://github.com/NixOS/nixos-hardware/pull/1692
