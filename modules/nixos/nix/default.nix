@@ -8,7 +8,6 @@
 
 let
   cfg = config.my.nix;
-  isUnstable = lib.hasPrefix "pre" lib.trivial.versionSuffix;
 in
 {
   options.my.nix = {
@@ -22,17 +21,14 @@ in
   config = lib.mkIf cfg.enable {
     nix = {
       package = pkgs.nixVersions.latest;
-      registry =
-        if isUnstable then
-          {
-            nixpkgs.flake = inputs.nixpkgs;
-            nixpkgs-stable.flake = inputs.nixpkgs-stable;
-          }
-        else
-          {
-            nixpkgs.flake = inputs.nixpkgs-stable;
-            nixpkgs-unstable.flake = inputs.nixpkgs;
-          };
+      registry = {
+        nixpkgs-stable.flake = inputs.nixpkgs-stable;
+        nixpkgs-unstable.flake = inputs.nixpkgs;
+        # 'nixpkgs' gets automatically set to the currently active nixpkgs version
+        # -> on stable, 'nixpkgs-stable' should point to the same path as 'nixpkgs'
+        # -> on unstable, 'nixpkgs-unstable' should point to the same path as 'nixpkgs'
+        # can be verified in /etc/nix/registry.json
+      };
       channel.enable = false; # remove nix-channel related tools & configs, as flakes are used for everything
       settings = {
         warn-dirty = false;
