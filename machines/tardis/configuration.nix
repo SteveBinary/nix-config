@@ -25,7 +25,7 @@
 
   ########## NixOS ################################################################################
 
-  system.stateVersion = "26.11"; # Change with great care!
+  system.stateVersion = "27.05"; # Change with great care!
 
   nixpkgs.overlays = with overlays; [
     json2nix

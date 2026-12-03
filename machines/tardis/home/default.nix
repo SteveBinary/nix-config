@@ -210,7 +210,7 @@
     username = vars.user.name;
     homeDirectory = vars.user.home;
     preferXdgDirectories = true;
-    stateVersion = "26.11";
+    stateVersion = "27.05";
   };
 
   programs.home-manager.enable = true;
