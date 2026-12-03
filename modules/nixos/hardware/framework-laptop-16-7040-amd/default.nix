@@ -31,6 +31,7 @@
           canTouchEfiVariables = true;
           efiSysMountPoint = "/boot";
         };
+        timeout = 2; # wait only for 2 seconds on the grub screen
       };
       kernel.sysctl."vm.swappiness" = 10;
     };
