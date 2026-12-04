@@ -28,8 +28,6 @@
         };
         intellij.enable = true;
         pycharm.enable = true;
-        goland.enable = true;
-        rider.enable = true;
         rustrover.enable = true;
       };
       zed = {
