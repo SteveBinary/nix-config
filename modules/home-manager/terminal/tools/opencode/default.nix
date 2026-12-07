@@ -18,6 +18,11 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    home.file = {
+      "${config.xdg.configHome}/opencode/commands".source = ./commands;
+      "${config.xdg.configHome}/opencode/skills".source = ./skills;
+    };
+
     programs.opencode = {
       enable = true;
       themes = ./themes;
