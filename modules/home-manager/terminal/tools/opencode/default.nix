@@ -15,6 +15,25 @@ in
       default = [ ];
       type = lib.types.listOf lib.types.str;
     };
+    mcp = lib.mkOption {
+      description = "Configure MCP servers for OpenCode";
+      type = lib.types.submodule {
+        options = {
+          caasKubernetes = lib.mkOption {
+            description = "MCP server for DyP CaaS Kubernetes clusters";
+            type = lib.types.submodule {
+              options = {
+                enable = lib.mkEnableOption "Enable the DyP CaaS MCP server";
+                urlFile = lib.mkOption {
+                  description = "Path to a file containing the URL to the MCP server";
+                  type = lib.types.either lib.types.str lib.types.path;
+                };
+              };
+            };
+          };
+        };
+      };
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -40,6 +59,13 @@ in
 
           agents = pkgs.my.lib.importDirectoryRecursivelyIntoAttrset ./agents;
           default_agent = "plan";
+
+          mcp.servers = {
+            caas-kubernetes = lib.mkIf (cfg.mcp.caasKubernetes.enable) {
+              type = "remote";
+              url = "{file:${cfg.mcp.caasKubernetes.urlFile}}";
+            };
+          };
 
           permissions = [
             {

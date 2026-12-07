@@ -76,6 +76,12 @@
       opencode = {
         enable = true;
         providers = [ "nexus" ];
+        mcp = {
+          caasKubernetes = {
+            enable = true;
+            urlFile = config.sops.secrets."mcp/caas-kubernetes/url".path;
+          };
+        };
       };
       utilities.enable = true;
       zellij.enable = true;
@@ -139,6 +145,7 @@
 
   sops.secrets = {
     git_user_information = { };
+    "mcp/caas-kubernetes/url" = { };
   };
 
   sops = {
