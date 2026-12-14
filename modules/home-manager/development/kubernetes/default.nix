@@ -18,6 +18,8 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    my.terminal.tools.k9s.enable = true;
+
     home.packages = with pkgs; [
       kubecolor
       kubectl

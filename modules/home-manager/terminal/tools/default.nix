@@ -6,6 +6,7 @@
     ./direnv
     ./fzf
     ./git
+    ./k9s
     ./oh-my-posh
     ./opencode
     ./utilities
