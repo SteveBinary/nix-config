@@ -27,7 +27,10 @@
 
     boot = {
       kernelModules = [ "kvm-intel" ];
-      kernelParams = [ "i915.force_probe=46d1,i915.enable_guc=3" ];
+      kernelParams = [
+        "i915.force_probe=46d1"
+        "i915.enable_guc=3"
+      ];
     };
 
     hardware = {
