@@ -52,7 +52,7 @@ in
     abstractMkSystem {
       inherit params;
       inherit (inputs) nixpkgs home-manager;
-      additionalOverlays = with inputs.self.overlay; [
+      defaultOverlays = with inputs.self.overlays; [
         pkgs-stable
         my-lib
         my-pkgs
@@ -65,7 +65,7 @@ in
       inherit params;
       nixpkgs = inputs.nixpkgs-stable;
       home-manager = inputs.home-manager-stable;
-      additionalOverlays = with inputs.self.overlays; [
+      defaultOverlays = with inputs.self.overlays; [
         pkgs-unstable
         my-lib
         my-pkgs

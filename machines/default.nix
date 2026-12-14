@@ -1,52 +1,10 @@
 { inputs }:
 
 let
-  mkSystem =
-    nixpkgs: params:
-    nixpkgs.lib.nixosSystem {
-      specialArgs = {
-        inherit inputs;
-        inherit (params) vars;
-        inherit (inputs.self) overlays;
-      };
-      modules = [
-        ./${params.vars.machine}
-        inputs.self.nixosModules.default
-        inputs.disko.nixosModules.disko
-        inputs.sops-nix.nixosModules.sops
-        inputs.home-manager.nixosModules.home-manager
-        {
-          # prepare for the use of Home Manager, so that the machine configuration just needs to declare the users
-          home-manager = {
-            useGlobalPkgs = true;
-            useUserPackages = true;
-            extraSpecialArgs = {
-              inherit inputs;
-              inherit (params) vars;
-            };
-            sharedModules = [
-              inputs.self.homeManagerModules.default
-              inputs.plasma-manager.homeModules.plasma-manager
-              inputs.sops-nix.homeManagerModules.sops
-            ];
-          };
-        }
-        {
-          nixpkgs = {
-            config.allowUnfree = true;
-            overlays = with inputs.self.overlays; [
-              pkgs-stable
-              my-lib
-              my-pkgs
-            ];
-          };
-        }
-      ]
-      ++ params.extraModules or [ ];
-    };
+  inherit (import ./mkSystem.nix { inherit inputs; }) mkSystem mkSystemStable;
 in
 {
-  discovery = mkSystem inputs.nixpkgs {
+  discovery = mkSystem {
     vars = rec {
       machine = "discovery";
       user = {
@@ -62,7 +20,7 @@ in
     ];
   };
 
-  orville = mkSystem inputs.nixpkgs-stable {
+  orville = mkSystemStable {
     vars = rec {
       machine = "orville";
       user = {
@@ -75,7 +33,7 @@ in
     };
   };
 
-  tardis = mkSystem inputs.nixpkgs {
+  tardis = mkSystem {
     vars = rec {
       machine = "tardis";
       user = {
@@ -88,7 +46,7 @@ in
     ];
   };
 
-  tv-box = mkSystem inputs.nixpkgs {
+  tv-box = mkSystem {
     vars = rec {
       machine = "tv-box";
       user = {
@@ -104,7 +62,7 @@ in
     ];
   };
 
-  vps-01 = mkSystem inputs.nixpkgs-stable {
+  vps-01 = mkSystemStable {
     vars = rec {
       machine = "vps-01";
       user = {

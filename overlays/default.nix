@@ -12,6 +12,13 @@
     };
   };
 
+  pkgs-unstable = final: prev: {
+    unstable = import inputs.nixpkgs {
+      inherit (prev.stdenv.hostPlatform) system;
+      config.allowUnfree = true;
+    };
+  };
+
   pkgs-before-plasma5-drop = final: prev: {
     before-plasma5-drop = import inputs.nixpkgs-before-plasma5-drop {
       inherit (prev.stdenv.hostPlatform) system;
