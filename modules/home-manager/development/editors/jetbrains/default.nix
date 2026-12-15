@@ -15,14 +15,14 @@ in
       type = lib.types.nullOr vmOptions;
       default = null;
     };
-    clion = ideOptionsFor "CLion" pkgs.jetbrains.clion;
-    goland = ideOptionsFor "GoLand" pkgs.jetbrains.goland;
-    intellij = ideOptionsFor "IntelliJ" pkgs.jetbrains.idea;
-    rider = ideOptionsFor "Rider" pkgs.jetbrains.rider;
-    phpstorm = ideOptionsFor "PhpStorm" pkgs.jetbrains.phpstorm;
-    pycharm = ideOptionsFor "PyCharm" pkgs.jetbrains.pycharm;
-    rustrover = ideOptionsFor "RustRover" pkgs.jetbrains.rust-rover;
-    webstorm = ideOptionsFor "WebStorm" pkgs.jetbrains.webstorm;
+    clion = ideOptionsFor "CLion" pkgs.clion;
+    goland = ideOptionsFor "GoLand" pkgs.goland;
+    intellij = ideOptionsFor "IntelliJ" pkgs.intellij-idea;
+    rider = ideOptionsFor "Rider" pkgs.rider;
+    phpstorm = ideOptionsFor "PhpStorm" pkgs.phpstorm;
+    pycharm = ideOptionsFor "PyCharm" pkgs.pycharm;
+    rustrover = ideOptionsFor "RustRover" pkgs.rust-rover;
+    webstorm = ideOptionsFor "WebStorm" pkgs.webstorm;
   };
 
   config =
@@ -68,12 +68,20 @@ in
             && ideCfg.enable
           )
           (
-            ideCfg.package.override {
+            let
               vmopts = lib.mapNullable renderVmOptions (
                 lib.mapNullable (checkVmOptions optionKey) (
                   mergeAttrsOfNullables cfg.defaultVMOptions ideCfg.vmOptions
                 )
               );
+              jetbrainsWithVmopts = pkgs.jetbrains // {
+                mkJetBrainsProduct = pkgs.jetbrains.mkJetBrainsProduct.override {
+                  inherit vmopts;
+                };
+              };
+            in
+            ideCfg.package.override {
+              jetbrains = jetbrainsWithVmopts;
             }
           );
     in
