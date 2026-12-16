@@ -75,11 +75,21 @@
       oh-my-posh.enable = true;
       opencode = {
         enable = true;
-        providers = [ "nexus" ];
-        mcp = {
-          caasKubernetes = {
-            enable = true;
-            urlFile = config.sops.secrets."mcp/caas-kubernetes/url".path;
+        providerPlugins = {
+          # To update these custom plugins:
+          #   1. Update the git repo.
+          #   2. run: `bun install` and `bun run build`
+          ai-gateway = {
+            pluginPath = "file://${config.home.homeDirectory}/Projects/tmp/opencode-ai-gateway/dist";
+          };
+          nexus = {
+            pluginPath = "file://${config.home.homeDirectory}/Projects/tmp/opencode-nexus-provider/dist";
+          };
+        };
+        mcpServers = {
+          caas-kubernetes = {
+            type = "remote";
+            url = "{file:${config.sops.secrets."mcp/caas-kubernetes/url".path}}";
           };
         };
       };

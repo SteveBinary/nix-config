@@ -11,28 +11,25 @@ in
 {
   options.my.terminal.tools.opencode = {
     enable = lib.mkEnableOption "Enable my Home Manager module for OpenCode";
-    providers = lib.mkOption {
-      default = [ ];
-      type = lib.types.listOf lib.types.str;
-    };
-    mcp = lib.mkOption {
-      description = "Configure MCP servers for OpenCode";
-      type = lib.types.submodule {
-        options = {
-          caasKubernetes = lib.mkOption {
-            description = "MCP server for DyP CaaS Kubernetes clusters";
-            type = lib.types.submodule {
-              options = {
-                enable = lib.mkEnableOption "Enable the DyP CaaS MCP server";
-                urlFile = lib.mkOption {
-                  description = "Path to a file containing the URL to the MCP server";
-                  type = lib.types.either lib.types.str lib.types.path;
-                };
-              };
+    providerPlugins = lib.mkOption {
+      default = { };
+      type = lib.types.attrsOf (
+        lib.types.submodule {
+          options = {
+            pluginPath = lib.mkOption {
+              type = lib.types.str;
             };
           };
-        };
-      };
+        }
+      );
+    };
+    mcpServers = lib.mkOption {
+      description = "Configure MCP servers for OpenCode";
+      default = { };
+      type = lib.types.attrsOf (
+        # https://opencode.ai/docs/mcp-servers/#config
+        lib.types.attrsOf lib.types.anything
+      );
     };
   };
 
@@ -60,12 +57,9 @@ in
           agents = pkgs.my.lib.importDirectoryRecursivelyIntoAttrset ./agents;
           default_agent = "plan";
 
-          mcp.servers = {
-            caas-kubernetes = lib.mkIf (cfg.mcp.caasKubernetes.enable) {
-              type = "remote";
-              url = "{file:${cfg.mcp.caasKubernetes.urlFile}}";
-            };
-          };
+          plugins = lib.mapAttrsToList (_: plugin: plugin.pluginPath) cfg.providerPlugins;
+
+          mcp.servers = cfg.mcpServers;
 
           permissions = [
             {
@@ -112,22 +106,12 @@ in
               effect = "deny";
             }
           ]
-          ++ lib.map (provider: {
+          ++ lib.mapAttrsToList (provider: _: {
             action = "provider.use";
             resource = provider;
             effect = "allow";
-          }) cfg.providers;
+          }) cfg.providerPlugins;
         }
-        (lib.optionalAttrs (lib.elem "nexus" cfg.providers) {
-          plugins = [
-            # To update this custom provider:
-            #   1. Update the git repo.
-            #   2. run:
-            #     - bun install
-            #     - bun run build
-            "file://${config.home.homeDirectory}/Projects/tmp/opencode-nexus-provider/dist"
-          ];
-        })
       ];
     };
   };
